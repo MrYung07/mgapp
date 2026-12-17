@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>MG ZS Hybrid+ iSMART — App Prototipo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif']
+          },
+          colors: {
+            mgRed: '#d11232',
+            mgDark: '#9e0b24',
+            mgRose: '#ffe8ec',
+            appBg: '#dfe4ec',
+            appCard: '#f4f6f9'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    }
+
+    .stage-bg {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(209, 18, 50, 0.22) 0%, rgba(15, 18, 25, 0.96) 56%, #08090c 100%);
+    }
+
+    .device-frame {
+      width: min(410px, 100%);
+      height: min(860px, 92dvh);
+      min-height: 650px;
+      border-radius: 50px;
+      border: 10px solid #14161c;
+      box-shadow:
+        0 0 0 2px #2c303d,
+        0 30px 80px rgba(0, 0, 0, 0.7),
+        inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      background: #dfe4ec;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 520px) {
+      .stage-bg {
+        background: #dfe4ec;
+        padding: 0 !important;
+      }
+      .device-frame {
+        width: 100vw;
+        height: 100dvh;
+        min-height: 100dvh;
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+      }
+    }
+
+    .dynamic-island {
+      width: 98px;
+      height: 26px;
+      background: #090a0d;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 8px;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .dynamic-island::after {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 6px rgba(16, 185, 129, 0.85);
+    }
+
+    .mg-octagon {
+      clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+    }
+
+    .signal-bars span {
+      display: inline-block;
+      width: 3px;
+      border-radius: 2px;
+      background: #059669;
+    }
+    .signal-bars span:nth-child(1) { height: 5px; }
+    .signal-bars span:nth-child(2) { height: 8px; }
+    .signal-bars span:nth-child(3) { height: 11px; }
+    .signal-bars span:nth-child(4) { height: 14px; }
+
+    /* Splash screen iniziale */
+    #splashScreen {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: linear-gradient(160deg, #0f1219 0%, #1b1f2a 60%, #2a121a 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    #splashScreen.splash-hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-bar-fill {
+      width: 0%;
+      animation: splashLoad 1.5s ease-out forwards;
+    }
+    @keyframes splashLoad {
+      0% { width: 0%; }
+      45% { width: 58%; }
+      100% { width: 100%; }
+    }
+
+    /* Pallino robot IA flottante su tutte le schermate */
+    .ai-fab-wrap {
+      position: absolute;
+      right: 14px;
+      bottom: 76px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .ai-fab-tooltip {
+      opacity: 0;
+      transform: translateX(8px) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 195px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 11px;
+      line-height: 1.3;
+      font-weight: 600;
+      padding: 8px 11px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+    }
+    .ai-fab-wrap:hover .ai-fab-tooltip,
+    .ai-fab-wrap:focus-within .ai-fab-tooltip {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .headlight-beam {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .headlight-lens {
+      fill: #e2e8f0;
+      transition: fill 0.15s ease, filter 0.15s ease;
+    }
+    .car-flashing .headlight-beam {
+      animation: beamFlash 0.36s steps(2, end) 8;
+    }
+    .car-flashing .headlight-lens {
+      animation: lensFlash 0.36s steps(2, end) 8;
+    }
+    .car-flashing .car-body-group,
+    .car-flashing .car-photo-img {
+      animation: carPulse 0.36s ease-in-out 8;
+    }
+
+    @keyframes beamFlash {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 0.92; }
+    }
+    @keyframes lensFlash {
+      0%, 100% { fill: #e2e8f0; filter: none; }
+      50% { fill: #fef08a; filter: drop-shadow(0 0 10px #facc15); }
+    }
+    @keyframes carPulse {
+      0%, 100% { transform: translateY(0); filter: brightness(1); }
+      50% { transform: translateY(-2px); filter: brightness(1.22); }
+    }
+
+    /* Minimappa sulle card Trova Auto e Invia percorso */
+    .mini-map {
+      height: 54px;
+      border-radius: 14px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background:
+        radial-gradient(circle at 20% 30%, rgba(16, 185, 129, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 82% 70%, rgba(59, 130, 246, 0.18) 0%, transparent 48%),
+        linear-gradient(24deg, transparent 45%, #cbd5e1 46% 52%, transparent 53%),
+        linear-gradient(-28deg, transparent 47%, #d4d4d8 48% 51%, transparent 52%),
+        linear-gradient(#f1f5f9 1.5px, transparent 1.5px) 0 0 / 100% 18px,
+        linear-gradient(90deg, #f1f5f9 1.5px, transparent 1.5px) 0 0 / 24px,
+        #e6ebf2;
+    }
+
+    .mini-map-pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 11px;
+      height: 11px;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: #d11232;
+      border: 2px solid #ffffff;
+      box-shadow: 0 2px 7px rgba(209, 18, 50, 0.5);
+    }
+
+    .mini-map-route {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .styled-map {
+      height: 156px;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(16, 185, 129, 0.18) 0%, transparent 36%),
+        radial-gradient(circle at 80% 72%, rgba(59, 130, 246, 0.14) 0%, transparent 40%),
+        linear-gradient(28deg, transparent 46%, #cbd5e1 47% 52%, transparent 53%),
+        linear-gradient(-34deg, transparent 47%, #d4d4d8 48% 51%, transparent 52%),
+        linear-gradient(#f1f5f9 2px, transparent 2px) 0 0 / 100% 38px,
+        linear-gradient(90deg, #f1f5f9 2px, transparent 2px) 0 0 / 54px,
+        #e2e8f0;
+    }
+
+    .map-park-zone {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 68px;
+      height: 36px;
+      transform: translate(-50%, -50%) rotate(-12deg);
+      border: 1.5px dashed rgba(209, 18, 50, 0.55);
+      background: rgba(209, 18, 50, 0.08);
+      border-radius: 8px;
+    }
+
+    .map-pin {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 18px;
+      height: 18px;
+      transform: translate(-50%, -50%);
+      border-radius: 999px;
+      background: #d11232;
+      border: 3px solid #f4f6f9;
+      box-shadow: 0 4px 12px rgba(209, 18, 50, 0.45);
+      z-index: 2;
+    }
+
+    .radar-active .map-pin::before,
+    .radar-active .map-pin::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border: 2px solid #d11232;
+      border-radius: 999px;
+      animation: radarWave 1.1s ease-out 3;
+      pointer-events: none;
+    }
+
+    .radar-active .map-pin::after {
+      animation-delay: 0.35s;
+    }
+
+    @keyframes radarWave {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(5.8); opacity: 0; }
+    }
+
+    .wp-chat-bg {
+      background-color: #e4e9f2;
+      background-image:
+        radial-gradient(rgba(15, 23, 42, 0.045) 1px, transparent 0),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(226, 232, 240, 0.25) 100%);
+      background-size: 16px 16px, 100% 100%;
+    }
+
+    .typing-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: #64748b;
+      display: inline-block;
+      animation: typingBounce 1.1s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.18s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.36s; }
+
+    @keyframes typingBounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+      40% { transform: translateY(-4px); opacity: 1; }
+    }
+
+    .app-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .app-scroll::-webkit-scrollbar-thumb {
+      background: rgba(100, 116, 139, 0.25);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="stage-bg flex items-center justify-center p-4 sm:p-6">
+
+  <div class="device-frame" role="application" aria-label="App MG iSMART per MG ZS Hybrid+">
+
+    <!-- Splash screen iniziale con logo e mini caricamento -->
+    <div id="splashScreen" aria-label="Caricamento app MG iSMART">
+      <div class="w-20 h-20 flex items-center justify-center mb-4">
+        <img src="img/mg-logo.png" alt="Logo MG"
+          class="w-20 h-20 object-contain rounded-3xl"
+          onload="if(this.nextElementSibling)this.nextElementSibling.style.display='none'"
+          onerror="this.style.display='none'">
+        <div class="mg-octagon w-20 h-20 bg-mgRed text-white flex items-center justify-center font-extrabold text-2xl tracking-tighter shadow-lg" aria-hidden="true">
+          MG
+        </div>
+      </div>
+      <div class="text-white text-lg font-extrabold tracking-tight">MG ZS Hybrid+</div>
+      <div class="text-slate-400 text-xs font-medium mt-0.5 mb-5">Avvio iSMART in corso...</div>
+      <div class="w-44 h-1.5 bg-white/15 rounded-full overflow-hidden">
+        <div class="splash-bar-fill h-full bg-mgRed rounded-full"></div>
+      </div>
+    </div>
+
+    <!-- Toast (cliccabile se è un avviso di porta aperta) -->
+    <div id="toast" role="status" aria-live="polite"
+      class="pointer-events-none absolute top-14 left-3.5 right-3.5 z-50 rounded-2xl bg-slate-950 text-white px-4 py-3 text-xs font-semibold shadow-2xl border-l-4 border-mgRed flex items-center gap-2.5 transition-all duration-300 -translate-y-24 opacity-0">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastText" class="truncate flex-1">Notifica</span>
+      <span id="toastActionHint" class="hidden text-[10px] font-bold uppercase tracking-wide bg-white/15 px-2 py-0.5 rounded-lg shrink-0">Check</span>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="bg-[#eef1f6] px-5 pt-2.5 pb-1.5 flex items-center justify-between text-xs font-bold text-slate-900 shrink-0 select-none">
+      <span id="clock" class="tracking-tight">10:31</span>
+      <div class="dynamic-island" aria-hidden="true"></div>
+      <div class="flex items-center gap-1.5">
+        <span class="text-[11px] font-extrabold tracking-tight">5G</span>
+        <svg class="w-5 h-5 text-slate-900" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="2" y="7" width="18" height="10" rx="2.5"></rect>
+          <path d="M22 10v4" stroke-linecap="round"></path>
+          <rect x="4.5" y="9.5" width="13" height="5" rx="1" fill="currentColor" stroke="none"></rect>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Header Veicolo -->
+    <header class="bg-[#eef1f6] border-b border-slate-300/70 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 shrink-0 flex items-center justify-center">
+          <img src="img/mg-logo.png" alt="Logo MG"
+            class="w-10 h-10 object-contain rounded-2xl"
+            onload="if(this.nextElementSibling)this.nextElementSibling.style.display='none'"
+            onerror="this.style.display='none'">
+          <div class="mg-octagon w-10 h-10 bg-mgRed text-white flex items-center justify-center font-extrabold text-sm tracking-tighter shadow-sm" aria-hidden="true">
+            MG
+          </div>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <h1 class="text-[15.5px] font-extrabold tracking-tight text-slate-900 leading-tight">
+              MG ZS Hybrid+
+            </h1>
+            <span class="text-[9.5px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-full bg-mgRose text-mgRed border border-rose-200">
+              iSMART APP
+            </span>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-600 mt-0.5 truncate">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+            <span class="text-emerald-700 font-semibold">Connessa</span>
+            <span>• Parcheggiata</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-col items-end shrink-0">
+        <div class="signal-bars flex items-end gap-[2.5px] h-4" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <span class="text-[10px] font-semibold text-slate-600 mt-0.5">Remoto</span>
+      </div>
+    </header>
+
+    <!-- Area Contenuti Scrollabile -->
+    <main class="app-scroll flex-1 overflow-y-auto px-3.5 py-3.5 pb-16 space-y-3">
+
+      <!-- SCHEDA 1: HOME (AUTO + CONTROLLO) -->
+      <section id="tab-home" class="tab-panel fade-in space-y-3" aria-label="Home">
+
+        <div id="carControlCard" class="bg-appCard rounded-[28px] border border-slate-300/70 p-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)] transition">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="text-[10.5px] font-extrabold tracking-[0.09em] uppercase text-slate-500">
+                AUTONOMIA TOTALE
+              </div>
+              <div class="text-[36px] font-extrabold tracking-tight text-slate-900 leading-none mt-1">
+                680 <span class="text-sm font-bold text-slate-500">km</span>
+              </div>
+            </div>
+            <div class="flex flex-col items-end">
+              <span id="carReadinessBadge" class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                Pronta al viaggio
+              </span>
+              <span id="lastUpdateText" class="text-[10.5px] text-slate-500 font-medium mt-1">
+                Aggiornato adesso
+              </span>
+            </div>
+          </div>
+
+          <!-- Immagine auto img/autoapp.png (chiusa) / img/autoaperta.png (aperta) -->
+          <div id="suvVisual" class="my-3 flex flex-col items-center justify-center">
+            <img id="carPhoto" src="img/autoapp.png" alt="MG ZS Hybrid+"
+              class="car-photo-img w-full max-w-[300px] max-h-[132px] object-contain rounded-2xl transition-opacity duration-200"
+              onload="this.style.display='block'; if(this.nextElementSibling)this.nextElementSibling.style.display='none'"
+              onerror="this.style.display='none'; if(this.nextElementSibling)this.nextElementSibling.style.display='block'">
+
+            <svg class="w-full max-w-[300px] h-auto overflow-visible" viewBox="0 0 340 132" role="img" aria-label="Sagoma laterale SUV rosso MG ZS Hybrid+">
+              <defs>
+                <linearGradient id="suvPaint" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#ef233c"></stop>
+                  <stop offset="55%" stop-color="#d11232"></stop>
+                  <stop offset="100%" stop-color="#7f0719"></stop>
+                </linearGradient>
+                <linearGradient id="suvGlass" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#334155"></stop>
+                  <stop offset="100%" stop-color="#0f172a"></stop>
+                </linearGradient>
+                <linearGradient id="beamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+                  <stop offset="0%" stop-color="#fde047" stop-opacity="0.75"></stop>
+                  <stop offset="100%" stop-color="#fef08a" stop-opacity="0"></stop>
+                </linearGradient>
+              </defs>
+
+              <ellipse cx="166" cy="116" rx="134" ry="7" fill="#0f172a" opacity="0.14"></ellipse>
+              <polygon class="headlight-beam" points="304,70 342,46 342,98 304,82" fill="url(#beamGrad)"></polygon>
+
+              <g class="car-body-group">
+                <path d="M24,94 L24,72 Q25,58 40,55 L74,50 L103,24 Q113,16 129,16 L202,16 Q218,16 231,27 L264,52 L306,61 Q320,65 320,79 L318,94 L290,94 A26,26 0 0,0 238,94 L108,94 A26,26 0 0,0 56,94 Z" fill="url(#suvPaint)"></path>
+                <path d="M36,68 L306,71" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.5" stroke-linecap="round"></path>
+                <rect x="136" y="61" width="14" height="3.5" rx="1.75" fill="#7f0719"></rect>
+                <rect x="192" y="61" width="14" height="3.5" rx="1.75" fill="#7f0719"></rect>
+                <path d="M84,48 L108,26 Q114,22 125,22 L154,22 L154,48 Z" fill="url(#suvGlass)"></path>
+                <path d="M161,22 L199,22 Q211,22 221,30 L241,48 L161,48 Z" fill="url(#suvGlass)"></path>
+                <path class="headlight-lens" d="M286,63 L313,68 L310,76 L284,71 Z"></path>
+                <path d="M24,64 L36,65 L35,73 L24,72 Z" fill="#ff6b7d"></path>
+                <g transform="translate(264,95)">
+                  <circle r="21" fill="#0f172a"></circle>
+                  <circle r="13.5" fill="#e2e8f0" stroke="#475569" stroke-width="2"></circle>
+                  <circle r="6" fill="#d11232"></circle>
+                  <circle r="2.2" fill="#0f172a"></circle>
+                </g>
+                <g transform="translate(82,95)">
+                  <circle r="21" fill="#0f172a"></circle>
+                  <circle r="13.5" fill="#e2e8f0" stroke="#475569" stroke-width="2"></circle>
+                  <circle r="6" fill="#d11232"></circle>
+                  <circle r="2.2" fill="#0f172a"></circle>
+                </g>
+              </g>
+            </svg>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 mb-3.5">
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="font-semibold text-slate-600">Carburante</span>
+                <span class="font-extrabold text-mgRed">72%</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                <div class="h-full w-[72%] rounded-full bg-gradient-to-r from-mgDark to-mgRed"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="font-semibold text-slate-600">Batteria Ibrida</span>
+                <span class="font-extrabold text-emerald-600">85%</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 overflow-hidden">
+                <div class="h-full w-[85%] rounded-full bg-emerald-500"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btnPreCheck" type="button"
+            class="w-full rounded-2xl bg-mgRed hover:bg-mgDark active:scale-[0.99] text-white font-bold text-[13.5px] py-3.5 px-4 shadow-[0_10px_20px_rgba(209,18,50,0.26)] transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+            </svg>
+            <span id="btnPreCheckLabel">Esegui Check Pre-Partenza</span>
+          </button>
+
+          <div id="scanBox" class="hidden mt-3">
+            <div class="flex items-center justify-between text-[11px] font-semibold text-slate-600 mb-1">
+              <span id="scanLabel">Scansione centraline, gomme e chiusura...</span>
+              <span id="scanPct">0%</span>
+            </div>
+            <div class="h-2 rounded-full bg-slate-200/80 overflow-hidden">
+              <div id="scanBar" class="h-full w-0 rounded-full bg-mgRed transition-all duration-150"></div>
+            </div>
+          </div>
+
+          <div id="checkBanner" role="status"
+            class="hidden mt-3 rounded-2xl border px-3.5 py-2.5 text-xs font-semibold flex items-start gap-2.5">
+          </div>
+        </div>
+
+        <!-- Griglia Comandi Rapidi App -->
+        <div class="grid grid-cols-2 gap-2.5">
+
+          <!-- Blocco Portiere -->
+          <div id="quickDoorCard" role="button" tabindex="0"
+            class="bg-appCard rounded-[26px] border border-slate-300/70 p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:border-rose-200 active:scale-[0.99] transition cursor-pointer flex flex-col justify-between min-h-[126px]">
+            <div class="flex items-center justify-between gap-1.5">
+              <div id="doorIconBox" class="w-9 h-9 rounded-2xl bg-mgRose text-mgRed flex items-center justify-center shrink-0">
+                <svg id="doorSvg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <rect x="3" y="11" width="18" height="11" rx="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+              </div>
+              <span id="doorBadge" class="text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                Chiuse
+              </span>
+            </div>
+            <div class="mt-3">
+              <div class="text-[13px] font-extrabold text-slate-900">Blocco Portiere</div>
+              <div id="doorHint" class="text-[11px] text-slate-500 mt-0.5">Tocca per sbloccare</div>
+            </div>
+          </div>
+
+          <!-- Clima Remoto -->
+          <div id="quickAcCard"
+            class="bg-appCard rounded-[26px] border border-slate-300/70 p-3.5 shadow-[0_4px_16px_rgba(15,23,42,0.04)] transition flex flex-col justify-between min-h-[126px]">
+            <div class="flex items-center justify-between gap-1">
+              <div id="acIconBox" class="w-9 h-9 rounded-2xl bg-slate-200/80 text-slate-700 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07" stroke-linecap="round"></path>
+                </svg>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-200/70 rounded-xl p-0.5">
+                <button id="tempDown" type="button" aria-label="Diminuisci temperatura"
+                  class="w-6 h-6 rounded-lg bg-[#f4f6f9] text-slate-800 font-extrabold text-xs flex items-center justify-center shadow-2xs hover:bg-slate-100 cursor-pointer">
+                  −
+                </button>
+                <span id="tempDisplay" class="text-xs font-extrabold text-slate-900 px-1">21°</span>
+                <button id="tempUp" type="button" aria-label="Aumenta temperatura"
+                  class="w-6 h-6 rounded-lg bg-[#f4f6f9] text-slate-800 font-extrabold text-xs flex items-center justify-center shadow-2xs hover:bg-slate-100 cursor-pointer">
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="mt-2.5 flex items-end justify-between gap-1">
+              <div class="min-w-0">
+                <div class="text-[13px] font-extrabold text-slate-900">Clima Remoto</div>
+                <div id="acStatusText" class="text-[10.5px] text-slate-500 mt-0.5 truncate">Spento • 18°-28°C</div>
+              </div>
+              <button id="toggleAcQuick" type="button"
+                class="text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shrink-0 cursor-pointer">
+                Avvia
+              </button>
+            </div>
+          </div>
+
+          <!-- Trova Auto con minimappa -->
+          <div id="quickFindCard" role="button" tabindex="0"
+            class="bg-appCard rounded-[26px] border border-slate-300/70 p-3 shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:border-rose-200 active:scale-[0.99] transition cursor-pointer flex flex-col justify-between min-h-[144px]">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <div class="w-8 h-8 rounded-2xl bg-slate-200/80 text-slate-800 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                    <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[12.5px] font-extrabold text-slate-900 leading-tight truncate">Trova Auto</div>
+                  <div class="text-[10px] text-slate-500 truncate">Clacson e Luci</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold text-slate-600 bg-slate-200/80 px-2 py-0.5 rounded-full shrink-0">35 m</span>
+            </div>
+
+            <div class="mini-map mt-2" aria-hidden="true">
+              <span class="mini-map-pin"></span>
+              <span class="absolute bottom-1 left-2 text-[9px] font-bold text-slate-600 bg-white/80 px-1.5 py-0.2 rounded">Settore B4</span>
+            </div>
+          </div>
+
+          <!-- Invia percorso con minimappa -->
+          <div id="quickRouteCard" role="button" tabindex="0"
+            class="bg-appCard rounded-[26px] border border-slate-300/70 p-3 shadow-[0_4px_16px_rgba(15,23,42,0.04)] hover:border-rose-200 active:scale-[0.99] transition cursor-pointer flex flex-col justify-between min-h-[144px]">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <div class="w-8 h-8 rounded-2xl bg-slate-200/80 text-slate-800 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                </div>
+                <div class="min-w-0">
+                  <div class="text-[12.5px] font-extrabold text-slate-900 leading-tight truncate">Invia percorso</div>
+                  <div class="text-[10px] text-slate-500 truncate">Al navigatore</div>
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-xl bg-mgRose text-mgRed shrink-0">
+                Mappa
+              </span>
+            </div>
+
+            <div class="mini-map mt-2" aria-hidden="true">
+              <svg class="mini-map-route" viewBox="0 0 140 54" fill="none">
+                <path d="M18 42 C 48 38, 62 18, 92 20 S 116 12, 124 12" stroke="#d11232" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="4 2"></path>
+                <circle cx="18" cy="42" r="3.5" fill="#0f172a"></circle>
+                <circle cx="124" cy="12" r="4" fill="#d11232" stroke="#ffffff" stroke-width="1.5"></circle>
+              </svg>
+              <span class="absolute bottom-1 right-2 text-[9px] font-bold text-slate-700 bg-white/80 px-1.5 py-0.2 rounded">Navigatore</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Sviluppatore app + IG sotto -->
+        <div class="bg-slate-950 text-white rounded-[26px] p-4 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold uppercase tracking-[0.12em] text-rose-300">
+              Sviluppatore app
+            </span>
+            <button type="button" id="openChatFromHome"
+              class="text-[11px] font-bold px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer">
+              Apri Chat
+            </button>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            App prototipo MG ZS Hybrid+ iSMART.
+          </p>
+          <div class="flex items-center justify-between pt-2 border-t border-white/10 text-xs">
+            <a href="https://www.instagram.com/_filip._08/" target="_blank" rel="noopener noreferrer"
+              class="font-bold text-white hover:text-rose-300 truncate">
+              Instagram @_filip._08
+            </a>
+            <button type="button" id="copyIgBtn"
+              class="rounded-xl bg-mgRed hover:bg-mgDark text-white font-bold text-[11px] px-3 py-1.5 cursor-pointer shrink-0">
+              Copia link
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEDA 2: CHAT MIGLIORATA -->
+      <section id="tab-chat" class="tab-panel fade-in hidden space-y-3" aria-label="Chat">
+        <div class="bg-appCard rounded-[28px] border border-slate-300/70 p-3.5 shadow-[0_12px_30px_rgba(15,23,42,0.07)]">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200/80">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="relative shrink-0">
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-mgRed to-mgDark text-white font-extrabold text-xs flex items-center justify-center shadow-sm">
+                  MG
+                </div>
+                <span class="w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#f4f6f9] absolute -bottom-0.5 -right-0.5"></span>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-[13.5px] font-extrabold text-slate-900 leading-tight truncate">
+                  Sara, Marco &amp; Giulia
+                </h2>
+                <p id="chatSubStatus" class="text-[11px] font-semibold text-emerald-600 truncate">
+                  3 online • Gruppo viaggio
+                </p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" id="chatDoCheckBtn"
+                class="text-[10.5px] font-bold px-2.5 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-mgRed border border-rose-200 cursor-pointer transition">
+                Check auto
+              </button>
+              <button type="button" id="chatNextBtn" title="Prossimo messaggio"
+                class="text-[10.5px] font-bold px-2 py-1.5 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 text-slate-800 cursor-pointer transition">
+                + Msg
+              </button>
+              <button type="button" id="chatReplayBtn" title="Ricarica chat"
+                class="text-[11px] font-bold px-2 py-1.5 rounded-xl bg-slate-200/80 hover:bg-slate-300/80 text-slate-800 cursor-pointer transition">
+                ↺
+              </button>
+            </div>
+          </div>
+
+          <div id="chatStream" class="wp-chat-bg rounded-2xl border border-slate-300/70 p-3 mt-3 space-y-2.5 max-h-[340px] overflow-y-auto flex flex-col"></div>
+
+          <div class="mt-3">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 px-0.5">
+              Risposte rapide
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-msg="Controllo l'auto un attimo così partiamo tranquilli." data-action="check"
+                class="suggest-msg text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-mgRed border border-rose-200 cursor-pointer transition">
+                Controllo l'auto
+              </button>
+              <button type="button" data-msg="Accendo il clima remoto così quando saliamo è già fresco."
+                class="suggest-msg text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300/70 cursor-pointer transition">
+                Accendo il clima
+              </button>
+              <button type="button" data-msg="Invio il percorso al navigatore dell'auto e si parte."
+                class="suggest-msg text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300/70 cursor-pointer transition">
+                Invio percorso
+              </button>
+            </div>
+          </div>
+
+          <form id="chatSendForm" class="flex items-center gap-2 mt-3">
+            <input id="chatSendInput" type="text" placeholder="Scrivi un messaggio..."
+              class="flex-1 rounded-full border border-slate-300/80 bg-white px-4 py-2.5 text-xs text-slate-900 shadow-2xs focus:outline-none focus:border-mgRed">
+            <button type="submit" aria-label="Invia messaggio"
+              class="w-9 h-9 rounded-full bg-mgRed hover:bg-mgDark text-white flex items-center justify-center shadow-sm cursor-pointer shrink-0 transition">
+              <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- SCHEDA 3: STATO & CONFRONTO -->
+      <section id="tab-status" class="tab-panel fade-in hidden space-y-3" aria-label="Stato e Confronto">
+        <div class="bg-appCard rounded-[28px] border border-slate-300/70 p-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)]">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+              <svg class="w-4 h-4 text-mgRed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 7v5l3 2" stroke-linecap="round"></path>
+              </svg>
+              Pressione Pneumatici (TPMS)
+            </h2>
+            <span class="text-[10.5px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">4/4 OK</span>
+          </div>
+
+          <div class="grid grid-cols-[1fr_24px_1fr] gap-2 items-center text-center text-xs mb-3">
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 py-2 px-2">
+              <div class="text-[10px] font-semibold text-emerald-700">Ant. SX</div>
+              <div class="font-extrabold text-emerald-900">2.4 bar OK</div>
+            </div>
+            <div class="h-14 rounded-t-2xl border-t-2 border-x-2 border-slate-300 bg-slate-200/60"></div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 py-2 px-2">
+              <div class="text-[10px] font-semibold text-emerald-700">Ant. DX</div>
+              <div class="font-extrabold text-emerald-900">2.4 bar OK</div>
+            </div>
+
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 py-2 px-2">
+              <div class="text-[10px] font-semibold text-emerald-700">Post. SX</div>
+              <div class="font-extrabold text-emerald-900">2.4 bar OK</div>
+            </div>
+            <div class="h-14 rounded-b-2xl border-b-2 border-x-2 border-slate-300 bg-slate-200/60"></div>
+            <div class="rounded-2xl bg-emerald-50 border border-emerald-200 py-2 px-2">
+              <div class="text-[10px] font-semibold text-emerald-700">Post. DX</div>
+              <div class="font-extrabold text-emerald-900">2.4 bar OK</div>
+            </div>
+          </div>
+
+          <button id="statusRunCheck" type="button"
+            class="w-full rounded-2xl bg-mgRed hover:bg-mgDark text-white font-bold text-xs uppercase tracking-wider py-3 px-4 transition cursor-pointer">
+            Avvia Diagnostica Completa
+          </button>
+          <div id="statusDiagResult" class="mt-3 rounded-2xl bg-emerald-50 border border-emerald-200 p-3 text-xs text-emerald-900 font-medium">
+            Stato attuale: <strong>Ottimale</strong> • Autonomia 680 km • 4/4 pneumatici a 2.4 bar.
+          </div>
+        </div>
+
+        <div class="bg-appCard rounded-[28px] border border-slate-300/70 p-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)] space-y-2.5">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Confronto: Senza vs Con iSMART</h2>
+
+          <div class="rounded-2xl border border-slate-300/70 p-2.5">
+            <div class="text-[11px] font-extrabold text-slate-900 mb-1.5">1. Controllo pre-partenza</div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-2 text-amber-900">
+                <b class="block text-[10px] uppercase">Senza iSMART</b>
+                Controlli visivi e dubbi prima di uscire.
+              </div>
+              <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-2 text-emerald-900">
+                <b class="block text-[10px] uppercase">Con iSMART</b>
+                Autonomia, gomme e serrature subito sull'app.
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-300/70 p-2.5">
+            <div class="text-[11px] font-extrabold text-slate-900 mb-1.5">2. Comfort in abitacolo</div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-2 text-amber-900">
+                <b class="block text-[10px] uppercase">Senza iSMART</b>
+                Abitacolo troppo caldo o freddo alla salita.
+              </div>
+              <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-2 text-emerald-900">
+                <b class="block text-[10px] uppercase">Con iSMART</b>
+                Pre-climatizzazione remota (18°–28°C).
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-2xl border border-slate-300/70 p-2.5">
+            <div class="text-[11px] font-extrabold text-slate-900 mb-1.5">3. Ritrovamento &amp; navigazione</div>
+            <div class="grid grid-cols-2 gap-2 text-[11px]">
+              <div class="rounded-xl bg-amber-50/80 border border-amber-200 p-2 text-amber-900">
+                <b class="block text-[10px] uppercase">Senza iSMART</b>
+                Ricerca a piedi nei parcheggi affollati.
+              </div>
+              <div class="rounded-xl bg-emerald-50/80 border border-emerald-200 p-2 text-emerald-900">
+                <b class="block text-[10px] uppercase">Con iSMART</b>
+                Luci, clacson a 35 m e invio percorso in auto.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="mapSection" class="bg-appCard rounded-[28px] border border-slate-300/70 p-4 shadow-[0_10px_28px_rgba(15,23,42,0.06)]">
+          <div class="flex items-center justify-between mb-2.5">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Posizione &amp; Navigatore</h2>
+            <span class="text-[11px] font-bold text-slate-600 bg-slate-200/80 px-2.5 py-0.5 rounded-full">35 m</span>
+          </div>
+          <div id="mapRadarBox" class="styled-map mb-3">
+            <div class="map-park-zone"></div>
+            <div class="map-pin"></div>
+          </div>
+          <div id="routeSentStatus" class="text-xs text-slate-600 mb-3">
+            Parcheggio Centrale — Settore B4 • Destinazione pronta
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="mapHornBtn" type="button"
+              class="rounded-2xl bg-mgRed hover:bg-mgDark text-white font-bold text-xs py-2.5 px-3 cursor-pointer">
+              Lampeggio e Clacson
+            </button>
+            <button id="mapSendRouteBtn" type="button"
+              class="rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs py-2.5 px-3 cursor-pointer">
+              Invia a Navigatore
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- SCHEDA 4: ASSISTENTE IA (accessibile dal pallino robot) -->
+      <section id="tab-ai" class="tab-panel fade-in hidden space-y-3" aria-label="Assistente AI">
+        <div class="bg-appCard rounded-[28px] border border-slate-300/70 overflow-hidden shadow-[0_12px_30px_rgba(15,23,42,0.08)] flex flex-col">
+          <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-[#3a121b] text-white px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-2xl bg-mgRed flex items-center justify-center shrink-0 shadow-sm">
+                <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="4" y="8" width="16" height="12" rx="4"></rect>
+                  <path d="M12 4v4"></path>
+                  <circle cx="9" cy="14" r="1.2" fill="currentColor"></circle>
+                  <circle cx="15" cy="14" r="1.2" fill="currentColor"></circle>
+                </svg>
+              </div>
+              <div class="min-w-0">
+                <h2 class="text-xs font-extrabold uppercase tracking-wider leading-tight">MG AI Assistant</h2>
+                <p id="aiSubStatus" class="text-[11px] text-slate-300 truncate">Pronto per assistenza o check</p>
+              </div>
+            </div>
+            <button id="aiClearBtn" type="button"
+              class="text-[10.5px] font-bold px-2.5 py-1 rounded-xl bg-white/10 hover:bg-white/20 text-white cursor-pointer transition shrink-0">
+              Pulisci
+            </button>
+          </div>
+
+          <div class="p-3.5 flex flex-col">
+            <div id="aiMessages" class="space-y-2.5 max-h-[300px] overflow-y-auto pr-1 mb-3"></div>
+
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5 px-0.5">
+              Domande rapide
+            </div>
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <button type="button" data-q="check"
+                class="ai-quick text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 text-mgRed border border-rose-200 cursor-pointer transition">
+                Fai check partenza
+              </button>
+              <button type="button" data-q="autonomia"
+                class="ai-quick text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300/70 cursor-pointer transition">
+                Autonomia 680 km?
+              </button>
+              <button type="button" data-q="clima"
+                class="ai-quick text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300/70 cursor-pointer transition">
+                Clima remoto
+              </button>
+              <button type="button" data-q="itinerario"
+                class="ai-quick text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-white hover:bg-slate-100 text-slate-700 border border-slate-300/70 cursor-pointer transition">
+                Gita mare
+              </button>
+            </div>
+
+            <form id="aiForm" class="flex items-center gap-2">
+              <input id="aiInput" type="text" placeholder="Chiedi qualcosa alla tua auto..."
+                class="flex-1 rounded-full border border-slate-300/80 bg-white px-4 py-2.5 text-xs text-slate-900 shadow-2xs focus:outline-none focus:border-mgRed">
+              <button id="aiSubmitBtn" type="submit" aria-label="Invia domanda"
+                class="w-9 h-9 rounded-full bg-mgRed hover:bg-mgDark text-white flex items-center justify-center shadow-sm cursor-pointer shrink-0 transition">
+                <svg class="w-4 h-4 translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Pallino flottante robot IA visibile su tutte le schermate -->
+    <div id="aiFabWrap" class="ai-fab-wrap">
+      <div class="ai-fab-tooltip">
+        Sono qui per aiutarti! Clicca su di me per assistenza o per fare il check prima della partenza.
+      </div>
+      <button id="aiFabBtn" type="button" aria-label="Apri assistente IA"
+        class="w-12 h-12 rounded-full bg-mgRed hover:bg-mgDark text-white shadow-[0_8px_22px_rgba(209,18,50,0.45)] border-2 border-white/80 flex items-center justify-center transition transform hover:scale-105 active:scale-95 cursor-pointer">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="4" y="8" width="16" height="12" rx="4"></rect>
+          <path d="M12 4v4"></path>
+          <circle cx="12" cy="3" r="1"></circle>
+          <circle cx="9" cy="14" r="1.2" fill="currentColor"></circle>
+          <circle cx="15" cy="14" r="1.2" fill="currentColor"></circle>
+          <path d="M9.5 17h5"></path>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Barra Inferiore di Navigazione -->
+    <div class="bg-[#eef1f6] border-t border-slate-300/70 shrink-0">
+      <nav aria-label="Navigazione principale" class="grid grid-cols-3 pt-1.5 pb-1 px-2">
+        <button type="button" data-tab="home"
+          class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold text-mgRed cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" stroke-linejoin="round"></path>
+          </svg>
+          <span>Home</span>
+        </button>
+
+        <button type="button" data-tab="chat"
+          class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M8 10h8M8 14h5M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Chat</span>
+        </button>
+
+        <button type="button" data-tab="status"
+          class="nav-item flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-semibold text-slate-500 hover:text-slate-800 cursor-pointer">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+            <path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          <span>Stato</span>
+        </button>
+      </nav>
+
+      <div class="w-28 h-1 bg-slate-900 rounded-full mx-auto mt-1 mb-2" aria-hidden="true"></div>
+    </div>
+
+  </div>
+
+  <script>
+    const linkIg = 'https://www.instagram.com/_filip._08/';
+    const prendi = (id) => document.getElementById(id);
+
+    const datiApp = {
+      portiereChiuse: true,
+      checkPortaApertaFatto: false,
+      gradiClima: 21,
+      climaAcceso: false,
+      timerClima: null,
+      controlloInCorso: false,
+      aiStaRispondendo: false,
+      indiceChat: 0,
+      staScrivendoInChat: false
+    };
+
+    let avvisoTimeout = null;
+    let azioneToast = null;
+
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const splash = prendi('splashScreen');
+        if (splash) splash.classList.add('splash-hide');
+      }, 1550);
+    });
+
+    function mostraAvviso(testo, opzioni = {}) {
+      const box = prendi('toast');
+      const dot = prendi('toastDot');
+      const hint = prendi('toastActionHint');
+
+      prendi('toastText').textContent = testo;
+      azioneToast = typeof opzioni.onClick === 'function' ? opzioni.onClick : null;
+
+      if (opzioni.tipo === 'warning') {
+        box.className = 'cursor-pointer absolute top-14 left-3.5 right-3.5 z-50 rounded-2xl bg-amber-950 text-amber-50 px-4 py-3 text-xs font-semibold shadow-2xl border-l-4 border-amber-400 flex items-center gap-2.5 transition-all duration-300 translate-y-0 opacity-100';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400 shrink-0';
+      } else {
+        box.className = 'pointer-events-none absolute top-14 left-3.5 right-3.5 z-50 rounded-2xl bg-slate-950 text-white px-4 py-3 text-xs font-semibold shadow-2xl border-l-4 border-mgRed flex items-center gap-2.5 transition-all duration-300 translate-y-0 opacity-100';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400 shrink-0';
+      }
+
+      if (azioneToast) {
+        hint.classList.remove('hidden');
+      } else {
+        hint.classList.add('hidden');
+      }
+
+      clearTimeout(avvisoTimeout);
+      avvisoTimeout = setTimeout(() => {
+        box.classList.remove('translate-y-0', 'opacity-100');
+        box.classList.add('-translate-y-24', 'opacity-0');
+        azioneToast = null;
+      }, opzioni.durata || 2600);
+    }
+
+    prendi('toast').addEventListener('click', () => {
+      if (azioneToast) {
+        const fn = azioneToast;
+        azioneToast = null;
+        clearTimeout(avvisoTimeout);
+        prendi('toast').classList.remove('translate-y-0', 'opacity-100');
+        prendi('toast').classList.add('-translate-y-24', 'opacity-0');
+        fn();
+      }
+    });
+
+    function aggiornaOra() {
+      const adesso = new Date();
+      const h = String(adesso.getHours()).padStart(2, '0');
+      const m = String(adesso.getMinutes()).padStart(2, '0');
+      prendi('clock').textContent = `${h}:${m}`;
+    }
+    aggiornaOra();
+    setInterval(aggiornaOra, 15000);
+
+    function apriScheda(nome) {
+      document.querySelectorAll('.tab-panel').forEach((sez) => {
+        const attiva = sez.id === `tab-${nome}`;
+        sez.classList.toggle('hidden', !attiva);
+        if (attiva) {
+          sez.classList.remove('fade-in');
+          void sez.offsetWidth;
+          sez.classList.add('fade-in');
+        }
+      });
+
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        const selezionata = btn.dataset.tab === nome;
+        btn.classList.toggle('text-mgRed', selezionata);
+        btn.classList.toggle('font-bold', selezionata);
+        btn.classList.toggle('text-slate-500', !selezionata);
+        btn.classList.toggle('font-semibold', !selezionata);
+      });
+
+      const area = document.querySelector('.app-scroll');
+      if (area) area.scrollTop = 0;
+    }
+
+    document.querySelectorAll('.nav-item').forEach((btn) => {
+      btn.addEventListener('click', () => apriScheda(btn.dataset.tab));
+    });
+
+    prendi('aiFabBtn').addEventListener('click', () => {
+      apriScheda('ai');
+    });
+
+    prendi('openChatFromHome').addEventListener('click', () => apriScheda('chat'));
+
+    prendi('copyIgBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(linkIg);
+      } catch (e) {}
+      mostraAvviso('Link copiato: @_filip._08');
+    });
+
+    // Blocco e sblocco portiere: esce solo "Sbloccate" finché non fai il check
+    function aggiornaPortiere() {
+      const badge = prendi('doorBadge');
+      const hint = prendi('doorHint');
+      const iconBox = prendi('doorIconBox');
+      const svg = prendi('doorSvg');
+      const foto = prendi('carPhoto');
+
+      if (datiApp.portiereChiuse) {
+        badge.textContent = 'Chiuse';
+        badge.className = 'text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
+        hint.textContent = 'Tocca per sbloccare';
+        iconBox.className = 'w-9 h-9 rounded-2xl bg-mgRose text-mgRed flex items-center justify-center shrink-0';
+        svg.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>';
+        if (foto) foto.src = 'img/autoapp.png';
+      } else {
+        badge.textContent = 'Sbloccate';
+        badge.className = 'text-[10.5px] font-bold px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200';
+        hint.textContent = datiApp.checkPortaApertaFatto ? 'Porta ant. DX aperta' : 'Tocca per bloccare';
+        iconBox.className = 'w-9 h-9 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0';
+        svg.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path>';
+        if (foto) foto.src = 'img/autoaperta.png';
+      }
+    }
+
+    function cambiaPortiere() {
+      datiApp.portiereChiuse = !datiApp.portiereChiuse;
+      if (datiApp.portiereChiuse) {
+        datiApp.checkPortaApertaFatto = false;
+      }
+      aggiornaPortiere();
+      if (!prendi('checkBanner').classList.contains('hidden')) mostraEsitoCheck();
+
+      if (datiApp.portiereChiuse) {
+        mostraAvviso('Portiere chiuse e bloccate');
+      } else {
+        mostraAvviso('Portiere sbloccate — Tocca per fare il check', {
+          tipo: 'warning',
+          durata: 4500,
+          onClick: () => portaAHomeEControlla()
+        });
+      }
+    }
+
+    prendi('quickDoorCard').addEventListener('click', cambiaPortiere);
+    prendi('quickDoorCard').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        cambiaPortiere();
+      }
+    });
+
+    // Clima remoto
+    let secondiClima = 0;
+
+    function formattaTempo(sec) {
+      const min = Math.floor(sec / 60);
+      const rest = String(sec % 60).padStart(2, '0');
+      return `${min}:${rest}`;
+    }
+
+    function aggiornaClima() {
+      prendi('tempDisplay').textContent = `${datiApp.gradiClima}°`;
+      const testo = prendi('acStatusText');
+      const btn = prendi('toggleAcQuick');
+      const card = prendi('quickAcCard');
+
+      if (datiApp.climaAcceso) {
+        const mod = datiApp.gradiClima >= 23 ? 'Caldo' : 'Freddo';
+        const tempo = secondiClima > 0 ? formattaTempo(secondiClima) : 'Pronto';
+        testo.textContent = `${mod} • ${tempo}`;
+        testo.className = 'text-[10.5px] text-sky-700 font-bold mt-0.5 truncate';
+        btn.textContent = 'Stop';
+        btn.className = 'text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-sky-600 text-white hover:bg-sky-700 shrink-0 cursor-pointer';
+        card.classList.add('border-sky-300');
+      } else {
+        testo.textContent = 'Spento • 18°-28°C';
+        testo.className = 'text-[10.5px] text-slate-500 mt-0.5 truncate';
+        btn.textContent = 'Avvia';
+        btn.className = 'text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-slate-900 text-white hover:bg-slate-800 shrink-0 cursor-pointer';
+        card.classList.remove('border-sky-300');
+      }
+    }
+
+    function regolaGradi(delta) {
+      const nuovo = Math.min(28, Math.max(18, datiApp.gradiClima + delta));
+      if (nuovo === datiApp.gradiClima) {
+        mostraAvviso(delta > 0 ? 'Limite 28°C' : 'Limite 18°C');
+        return;
+      }
+      datiApp.gradiClima = nuovo;
+      aggiornaClima();
+      mostraAvviso(`Clima a ${datiApp.gradiClima}°C`);
+    }
+
+    function accendiSpegniClima() {
+      clearInterval(datiApp.timerClima);
+      datiApp.climaAcceso = !datiApp.climaAcceso;
+
+      if (datiApp.climaAcceso) {
+        secondiClima = 300;
+        aggiornaClima();
+        mostraAvviso(`Clima avviato a ${datiApp.gradiClima}°C`);
+        datiApp.timerClima = setInterval(() => {
+          if (secondiClima > 0) {
+            secondiClima--;
+            aggiornaClima();
+          } else {
+            clearInterval(datiApp.timerClima);
+            mostraAvviso(`Abitacolo pronto a ${datiApp.gradiClima}°C`);
+          }
+        }, 1000);
+      } else {
+        secondiClima = 0;
+        aggiornaClima();
+        mostraAvviso('Clima spento');
+      }
+    }
+
+    prendi('tempDown').addEventListener('click', () => regolaGradi(-1));
+    prendi('tempUp').addEventListener('click', () => regolaGradi(1));
+    prendi('toggleAcQuick').addEventListener('click', accendiSpegniClima);
+
+    // Trova auto e navigatore
+    function suonaBeep() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        [0, 0.35].forEach((ritardo) => {
+          [440, 554].forEach((freq) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, ctx.currentTime + ritardo);
+            gain.gain.setValueAtTime(0.035, ctx.currentTime + ritardo);
+            gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + ritardo + 0.2);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + ritardo);
+            osc.stop(ctx.currentTime + ritardo + 0.21);
+          });
+        });
+        setTimeout(() => { if (ctx.state !== 'closed') ctx.close(); }, 1000);
+      } catch (e) {}
+    }
+
+    function trovaAuto() {
+      const suv = prendi('suvVisual');
+      const mapBox = prendi('mapRadarBox');
+
+      suv.classList.remove('car-flashing');
+      void suv.offsetWidth;
+      suv.classList.add('car-flashing');
+
+      mapBox.classList.remove('radar-active');
+      void mapBox.offsetWidth;
+      mapBox.classList.add('radar-active');
+
+      suonaBeep();
+      mostraAvviso('Fari e clacson attivati (35 m)');
+    }
+
+    prendi('quickFindCard').addEventListener('click', trovaAuto);
+    prendi('quickFindCard').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); trovaAuto(); }
+    });
+    prendi('mapHornBtn').addEventListener('click', trovaAuto);
+
+    function inviaPercorso() {
+      const info = prendi('routeSentStatus');
+      info.textContent = 'Percorso inviato al navigatore dell’auto';
+      info.className = 'text-xs text-emerald-700 font-semibold mb-3';
+      apriScheda('status');
+      mostraAvviso('Percorso inviato all’auto');
+    }
+
+    prendi('quickRouteCard').addEventListener('click', inviaPercorso);
+    prendi('quickRouteCard').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inviaPercorso(); }
+    });
+    prendi('mapSendRouteBtn').addEventListener('click', inviaPercorso);
+
+    // Controllo auto prima di partire: rileva porta ant. DX aperta solo durante il check
+    function mostraEsitoCheck() {
+      const banner = prendi('checkBanner');
+      const badge = prendi('carReadinessBadge');
+      banner.classList.remove('hidden');
+
+      if (datiApp.portiereChiuse) {
+        banner.className = 'mt-3 rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-900 px-3.5 py-2.5 text-xs font-semibold flex items-start gap-2.5';
+        banner.innerHTML = '<span>Tutto OK: 680 km, batteria 85%, gomme a 2.4 bar e tutte le portiere chiuse.</span>';
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-2.5 py-1 text-[11px] font-bold text-emerald-700';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Pronta al viaggio';
+      } else {
+        banner.className = 'mt-3 rounded-2xl border border-amber-300 bg-amber-50 text-amber-950 px-3.5 py-2.5 text-xs font-semibold flex items-start gap-2.5';
+        banner.innerHTML = '<span>Check: <strong>porta ant. DX aperta</strong> • Controlla e richiudi prima di partire (autonomia 680 km, gomme 2.4 bar).</span>';
+        badge.className = 'inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-1 text-[11px] font-bold text-amber-800';
+        badge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Porta DX aperta';
+      }
+    }
+
+    function avviaControlloAuto(idBoxExtra) {
+      if (datiApp.controlloInCorso) return;
+      datiApp.controlloInCorso = true;
+
+      const btn = prendi('btnPreCheck');
+      const etichetta = prendi('btnPreCheckLabel');
+      const card = prendi('carControlCard');
+      const box = prendi('scanBox');
+      const barra = prendi('scanBar');
+      const pct = prendi('scanPct');
+      const passo = prendi('scanLabel');
+
+      btn.disabled = true;
+      etichetta.textContent = 'Controllo in corso...';
+      card.classList.add('ring-2', 'ring-mgRed/40');
+      prendi('checkBanner').classList.add('hidden');
+      box.classList.remove('hidden');
+      barra.style.width = '0%';
+      pct.textContent = '0%';
+
+      const fasi = [
+        { p: 25, t: 'Leggo autonomia (680 km) e batteria (85%)...' },
+        { p: 55, t: 'Controllo gomme (2.4 bar)...' },
+        { p: 82, t: 'Controllo sensori portiere...' },
+        { p: 100, t: 'Controllo finito' }
+      ];
+
+      let i = 0;
+      const intervallo = setInterval(() => {
+        const f = fasi[i];
+        barra.style.width = `${f.p}%`;
+        pct.textContent = `${f.p}%`;
+        passo.textContent = f.t;
+        i++;
+
+        if (i >= fasi.length) {
+          clearInterval(intervallo);
+          setTimeout(() => {
+            datiApp.controlloInCorso = false;
+            btn.disabled = false;
+            etichetta.textContent = 'Esegui Check Pre-Partenza';
+            card.classList.remove('ring-2', 'ring-mgRed/40');
+            box.classList.add('hidden');
+            prendi('lastUpdateText').textContent = 'Controllato ora';
+
+            if (!datiApp.portiereChiuse) {
+              datiApp.checkPortaApertaFatto = true;
+              aggiornaPortiere();
+            }
+
+            mostraEsitoCheck();
+            if (idBoxExtra && prendi(idBoxExtra)) {
+              prendi(idBoxExtra).innerHTML = datiApp.portiereChiuse
+                ? 'Diagnostica OK • 680 km, gomme 2.4 bar e tutte le portiere chiuse.'
+                : 'Diagnostica completata • <strong>Porta ant. DX aperta</strong>.';
+            }
+            if (datiApp.portiereChiuse) {
+              mostraAvviso('Controllo auto completato: tutto OK');
+            } else {
+              mostraAvviso('Check: porta ant. DX aperta', { tipo: 'warning', durata: 3600 });
+            }
+          }, 240);
+        }
+      }, 340);
+    }
+
+    function portaAHomeEControlla() {
+      apriScheda('home');
+      prendi('carControlCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(() => avviaControlloAuto(null), 120);
+    }
+
+    prendi('btnPreCheck').addEventListener('click', () => avviaControlloAuto(null));
+    prendi('statusRunCheck').addEventListener('click', () => {
+      apriScheda('home');
+      avviaControlloAuto('statusDiagResult');
+    });
+
+    // Chat con amici migliorata
+    const coloriAvatar = {
+      Marco: 'bg-sky-600',
+      Giulia: 'bg-violet-600',
+      Sara: 'bg-emerald-600'
+    };
+
+    const messaggiIniziali = [
+      { autore: 'Marco', uscita: false, ora: '09:10', testo: 'Mare oggi? Se l’auto è pronta partiamo subito!' },
+      { autore: 'Giulia', uscita: false, ora: '09:14', testo: 'Ma ieri sera l’ho chiusa?' },
+      { autore: 'Sara', uscita: true, ora: '09:18', testo: 'Controllo fatto: autonomia 680 km, gomme a 2.4 bar e portiere chiuse.' },
+      { autore: 'Marco', uscita: false, ora: '09:22', testo: 'Perfetto, accendo il clima mentre prepariamo gli zaini.' },
+      { autore: 'Giulia', uscita: false, ora: '09:45', testo: 'Eccola nel parcheggio, lampeggia!' },
+      { autore: 'Sara', uscita: true, ora: '10:30', testo: 'Un controllo e si parte. Siamo arrivati al belvedere!' }
+    ];
+
+    function togliPuntiniChat() {
+      const el = prendi('chatTypingBubble');
+      if (el) el.remove();
+    }
+
+    function mostraPuntiniChat(chi) {
+      togliPuntiniChat();
+      prendi('chatSubStatus').textContent = `${chi.toLowerCase()} sta scrivendo...`;
+      prendi('chatSubStatus').className = 'text-[11px] font-bold text-mgRed truncate';
+
+      const riga = document.createElement('div');
+      riga.id = 'chatTypingBubble';
+      riga.className = 'flex items-end gap-2';
+      const col = coloriAvatar[chi] || 'bg-slate-600';
+      riga.innerHTML = `
+        <div class="w-6 h-6 rounded-full ${col} text-white text-[10px] font-bold flex items-center justify-center shrink-0">${chi[0]}</div>
+        <div class="rounded-2xl rounded-bl-sm bg-white border border-slate-200 px-3.5 py-2.5 flex items-center gap-1 shadow-sm">
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+          <span class="typing-dot"></span>
+        </div>
+      `;
+      prendi('chatStream').appendChild(riga);
+      prendi('chatStream').scrollTop = prendi('chatStream').scrollHeight;
+    }
+
+    function aggiungiMessaggioChat(m) {
+      const riga = document.createElement('div');
+      riga.className = m.uscita ? 'flex justify-end' : 'flex items-end gap-2 justify-start';
+
+      const bolla = document.createElement('div');
+      bolla.className = m.uscita
+        ? 'max-w-[82%] rounded-2xl rounded-br-sm bg-gradient-to-br from-mgRed to-mgDark text-white px-3.5 py-2 text-xs shadow-sm'
+        : 'max-w-[82%] rounded-2xl rounded-bl-sm bg-white text-slate-900 px-3.5 py-2 text-xs shadow-sm border border-slate-200/80';
+
+      bolla.innerHTML = `
+        ${m.uscita ? '' : `<span class="block text-[10px] font-extrabold text-mgRed mb-0.5">${m.autore}</span>`}
+        <span class="block leading-relaxed font-medium">${m.testo}</span>
+        <span class="block text-[9.5px] ${m.uscita ? 'text-rose-200' : 'text-slate-400'} text-right mt-1">${m.ora} ${m.uscita ? '✓✓' : ''}</span>
+      `;
+
+      if (!m.uscita) {
+        const av = document.createElement('div');
+        const col = coloriAvatar[m.autore] || 'bg-slate-600';
+        av.className = `w-6 h-6 rounded-full ${col} text-white text-[10px] font-bold flex items-center justify-center shrink-0`;
+        av.textContent = m.autore[0];
+        riga.appendChild(av);
+      }
+
+      riga.appendChild(bolla);
+      prendi('chatStream').appendChild(riga);
+      prendi('chatStream').scrollTop = prendi('chatStream').scrollHeight;
+    }
+
+    function prossimoMessaggioChat() {
+      if (datiApp.staScrivendoInChat) return;
+      if (datiApp.indiceChat >= messaggiIniziali.length) {
+        caricaChat();
+        mostraAvviso('Chat ricaricata');
+        return;
+      }
+
+      const m = messaggiIniziali[datiApp.indiceChat];
+      datiApp.staScrivendoInChat = true;
+      mostraPuntiniChat(m.autore);
+
+      setTimeout(() => {
+        togliPuntiniChat();
+        aggiungiMessaggioChat(m);
+        datiApp.indiceChat++;
+        datiApp.staScrivendoInChat = false;
+        prendi('chatSubStatus').textContent = '3 online • Gruppo viaggio';
+        prendi('chatSubStatus').className = 'text-[11px] font-semibold text-emerald-600 truncate';
+      }, 800);
+    }
+
+    function caricaChat() {
+      datiApp.staScrivendoInChat = false;
+      togliPuntiniChat();
+      prendi('chatSubStatus').textContent = '3 online • Gruppo viaggio';
+      prendi('chatSubStatus').className = 'text-[11px] font-semibold text-emerald-600 truncate';
+      prendi('chatStream').innerHTML = '';
+      datiApp.indiceChat = 0;
+
+      messaggiIniziali.forEach((m) => {
+        aggiungiMessaggioChat(m);
+        datiApp.indiceChat++;
+      });
+    }
+
+    function inviaInChat(testo, deveControllare) {
+      aggiungiMessaggioChat({
+        autore: 'Tu',
+        uscita: true,
+        ora: prendi('clock').textContent,
+        testo
+      });
+
+      const minuscolo = testo.toLowerCase();
+      if (deveControllare || minuscolo.includes('controll') || minuscolo.includes('check') || minuscolo.includes('auto')) {
+        portaAHomeEControlla();
+        return;
+      }
+
+      if (!datiApp.staScrivendoInChat) {
+        const chiRisponde = datiApp.indiceChat % 2 === 0 ? 'Giulia' : 'Marco';
+        datiApp.staScrivendoInChat = true;
+        mostraPuntiniChat(chiRisponde);
+
+        setTimeout(() => {
+          togliPuntiniChat();
+          aggiungiMessaggioChat({
+            autore: chiRisponde,
+            uscita: false,
+            ora: prendi('clock').textContent,
+            testo: 'Ok, ci vediamo in macchina!'
+          });
+          datiApp.staScrivendoInChat = false;
+          prendi('chatSubStatus').textContent = '3 online • Gruppo viaggio';
+          prendi('chatSubStatus').className = 'text-[11px] font-semibold text-emerald-600 truncate';
+        }, 850);
+      }
+    }
+
+    document.querySelectorAll('.suggest-msg').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        inviaInChat(btn.dataset.msg, btn.dataset.action === 'check');
+      });
+    });
+
+    prendi('chatDoCheckBtn').addEventListener('click', () => {
+      inviaInChat('Vado sull’auto e faccio il controllo!', true);
+    });
+
+    prendi('chatNextBtn').addEventListener('click', prossimoMessaggioChat);
+    prendi('chatReplayBtn').addEventListener('click', () => {
+      caricaChat();
+      mostraAvviso('Chat riavviata');
+    });
+
+    prendi('chatSendForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = prendi('chatSendInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      inviaInChat(val, false);
+    });
+
+    // Assistente AI migliorato
+    const boxAi = prendi('aiMessages');
+
+    function aggiungiBollaAi(chi, testo, utente) {
+      const wrap = document.createElement('div');
+      wrap.className = `flex flex-col ${utente ? 'items-end' : 'items-start'}`;
+
+      const nome = document.createElement('span');
+      nome.className = 'text-[10px] font-bold text-slate-500 mb-0.5 px-1';
+      nome.textContent = chi;
+
+      const bolla = document.createElement('div');
+      bolla.className = utente
+        ? 'max-w-[85%] rounded-2xl rounded-br-sm bg-gradient-to-br from-mgRed to-mgDark text-white px-3.5 py-2 text-xs leading-relaxed shadow-sm'
+        : 'max-w-[85%] rounded-2xl rounded-bl-sm bg-white text-slate-800 px-3.5 py-2 text-xs leading-relaxed shadow-sm border border-slate-200/90';
+      bolla.textContent = testo;
+
+      wrap.appendChild(nome);
+      wrap.appendChild(bolla);
+      boxAi.appendChild(wrap);
+      boxAi.scrollTop = boxAi.scrollHeight;
+      return bolla;
+    }
+
+    function rispostaAi(domanda) {
+      const d = domanda.toLowerCase();
+      if (d.includes('check') || d.includes('partenz') || d.includes('controll')) {
+        return datiApp.portiereChiuse
+          ? 'Ho verificato: autonomia 680 km, batteria 85%, gomme a 2.4 bar e tutte le portiere chiuse. Pronta a partire!'
+          : 'Check completato: porta ant. DX aperta. Richiudila prima di partire! (Autonomia 680 km, gomme 2.4 bar).';
+      }
+      if (d.includes('autonomia') || d.includes('680') || d.includes('ibrid') || d.includes('benzina')) {
+        return 'L’autonomia segnata è 680 km, con 72% di carburante e 85% di batteria ibrida.';
+      }
+      if (d.includes('clima') || d.includes('fredd') || d.includes('cald') || d.includes('21')) {
+        return `Il clima si regola da 18°C a 28°C (ora è su ${datiApp.gradiClima}°C) e puoi accenderlo prima di salire.`;
+      }
+      if (d.includes('itinerario') || d.includes('mare') || d.includes('gita') || d.includes('mappa')) {
+        return 'Prima di partire al mare fai il controllo auto, chiudi le portiere e manda la meta al navigatore.';
+      }
+      return 'Posso fare il check prima della partenza, dirti autonomia (680 km) o aiutarti col clima remoto (18°–28°C).';
+    }
+
+    function chiediAllAi(etichetta, tema) {
+      if (datiApp.aiStaRispondendo) return;
+      datiApp.aiStaRispondendo = true;
+      prendi('aiSubmitBtn').disabled = true;
+      prendi('aiSubStatus').textContent = 'Sto analizzando...';
+
+      aggiungiBollaAi('Tu', etichetta, true);
+
+      const puntini = document.createElement('div');
+      puntini.id = 'aiPuntini';
+      puntini.className = 'flex items-center gap-1 bg-white border border-slate-200 rounded-2xl px-3.5 py-2.5 w-fit shadow-sm';
+      puntini.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+      boxAi.appendChild(puntini);
+      boxAi.scrollTop = boxAi.scrollHeight;
+
+      const testoCompleto = rispostaAi(tema);
+
+      setTimeout(() => {
+        const p = prendi('aiPuntini');
+        if (p) p.remove();
+
+        const bolla = aggiungiBollaAi('MG AI', '', false);
+        let pos = 0;
+
+        const scrivi = setInterval(() => {
+          pos += 2;
+          bolla.textContent = testoCompleto.slice(0, pos);
+          boxAi.scrollTop = boxAi.scrollHeight;
+
+          if (pos >= testoCompleto.length) {
+            clearInterval(scrivi);
+            bolla.textContent = testoCompleto;
+            datiApp.aiStaRispondendo = false;
+            prendi('aiSubmitBtn').disabled = false;
+            prendi('aiSubStatus').textContent = 'Pronto per assistenza o check';
+          }
+        }, 20);
+      }, 600);
+    }
+
+    function resetAi() {
+      datiApp.aiStaRispondendo = false;
+      prendi('aiSubmitBtn').disabled = false;
+      prendi('aiSubStatus').textContent = 'Pronto per assistenza o check';
+      boxAi.innerHTML = '';
+      aggiungiBollaAi('MG AI', 'Ciao! Sono l’assistente della tua MG ZS Hybrid+. Chiedimi pure un check prima della partenza o info sull’auto.', false);
+    }
+
+    document.querySelectorAll('.ai-quick').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        chiediAllAi(btn.textContent.trim(), btn.dataset.q);
+      });
+    });
+
+    prendi('aiForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = prendi('aiInput');
+      const val = input.value.trim();
+      if (!val || datiApp.aiStaRispondendo) return;
+      input.value = '';
+      chiediAllAi(val, val);
+    });
+
+    prendi('aiClearBtn').addEventListener('click', () => {
+      resetAi();
+      mostraAvviso('Chat AI pulita');
+    });
+
+    // Avvio iniziale
+    aggiornaPortiere();
+    aggiornaClima();
+    caricaChat();
+    resetAi();
+    apriScheda('home');
+  </script>
+</body>
+</html> 
