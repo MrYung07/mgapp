@@ -96,10 +96,6 @@
       box-shadow: 0 0 6px rgba(16, 185, 129, 0.85);
     }
 
-    .mg-octagon {
-      clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
-    }
-
     .signal-bars span {
       display: inline-block;
       width: 3px;
@@ -346,15 +342,9 @@
 
   <div class="device-frame" role="application" aria-label="App MG iSMART per MG ZS Hybrid+">
 
-    <!-- Splash screen iniziale con logo e mini caricamento -->
+    <!-- Splash screen iniziale con logo mg-logo.png e mini caricamento -->
     <div id="splashScreen" aria-label="Caricamento app MG iSMART">
-      <div class="w-20 h-20 flex items-center justify-center mb-4">
-        <img src="img/mg-logo.png" alt="Logo MG"
-          class="w-20 h-20 object-contain rounded-3xl"
-          onload="if(this.nextElementSibling)this.nextElementSibling.style.display='none'"
-          onerror="this.style.display='none'">
-       <img src="img/mg-logo.png" alt="Logo MG" class="w-20 h-20 object-contain rounded-3xl mb-4">
-      </div>
+      <img src="img/mg-logo.png" alt="Logo MG" class="w-20 h-20 object-contain rounded-3xl shadow-lg mb-4">
       <div class="text-white text-lg font-extrabold tracking-tight">MG ZS Hybrid+</div>
       <div class="text-slate-400 text-xs font-medium mt-0.5 mb-5">Avvio iSMART in corso...</div>
       <div class="w-44 h-1.5 bg-white/15 rounded-full overflow-hidden">
@@ -387,15 +377,7 @@
     <!-- Header Veicolo -->
     <header class="bg-[#eef1f6] border-b border-slate-300/70 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-10 h-10 shrink-0 flex items-center justify-center">
-          <img src="img/mg-logo.png" alt="Logo MG"
-            class="w-10 h-10 object-contain rounded-2xl"
-            onload="if(this.nextElementSibling)this.nextElementSibling.style.display='none'"
-            onerror="this.style.display='none'">
-          <div class="mg-octagon w-10 h-10 bg-mgRed text-white flex items-center justify-center font-extrabold text-sm tracking-tighter shadow-sm" aria-hidden="true">
-            MG
-          </div>
-        </div>
+        <img src="img/mg-logo.png" alt="Logo MG" class="w-10 h-10 object-contain rounded-2xl shrink-0">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <h1 class="text-[15.5px] font-extrabold tracking-tight text-slate-900 leading-tight">
@@ -1111,7 +1093,6 @@
       mostraAvviso('Link copiato: @_filip._08');
     });
 
-    // Blocco e sblocco portiere: esce solo "Sbloccate" finché non fai il check
     function aggiornaPortiere() {
       const badge = prendi('doorBadge');
       const hint = prendi('doorHint');
@@ -1163,7 +1144,6 @@
       }
     });
 
-    // Clima remoto
     let secondiClima = 0;
 
     function formattaTempo(sec) {
@@ -1234,7 +1214,6 @@
     prendi('tempUp').addEventListener('click', () => regolaGradi(1));
     prendi('toggleAcQuick').addEventListener('click', accendiSpegniClima);
 
-    // Trova auto e navigatore
     function suonaBeep() {
       try {
         const Ctx = window.AudioContext || window.webkitAudioContext;
@@ -1294,7 +1273,6 @@
     });
     prendi('mapSendRouteBtn').addEventListener('click', inviaPercorso);
 
-    // Controllo auto prima di partire: rileva porta ant. DX aperta solo durante il check
     function mostraEsitoCheck() {
       const banner = prendi('checkBanner');
       const badge = prendi('carReadinessBadge');
@@ -1391,7 +1369,6 @@
       avviaControlloAuto('statusDiagResult');
     });
 
-    // Chat con amici migliorata
     const coloriAvatar = {
       Marco: 'bg-sky-600',
       Giulia: 'bg-violet-600',
@@ -1556,7 +1533,6 @@
       inviaInChat(val, false);
     });
 
-    // Assistente AI migliorato
     const boxAi = prendi('aiMessages');
 
     function aggiungiBollaAi(chi, testo, utente) {
@@ -1667,7 +1643,6 @@
       mostraAvviso('Chat AI pulita');
     });
 
-    // Avvio iniziale
     aggiornaPortiere();
     aggiornaClima();
     caricaChat();
@@ -1675,5 +1650,4 @@
     apriScheda('home');
   </script>
 </body>
-</html> 
-<!-- test update -->
+</html>
